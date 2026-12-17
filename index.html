@@ -415,6 +415,7 @@ body.winter #garland{display:none}
 .ai-in button{border:0;background:var(--ac);color:#fff;border-radius:10px;padding:0 14px;font:inherit;font-weight:600;cursor:pointer}
 .ai-in button:disabled{opacity:.5;cursor:default}
 @media(max-width:600px){#aiFab{padding:9px 7px 8px}#aiFab span{display:none}}
+.ai-per [hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -591,7 +592,7 @@ const SRC={"g": "<!DOCTYPE html><html lang=\"ru\"><head><meta charset=\"utf-8\">
   };
   var $=function(id){return document.getElementById(id)};
   var fab=$('aiFab'),panel=$('aiPanel'),log=$('aiLog'),from=$('aiFrom'),to=$('aiTo'),hint=$('aiHint'),q=$('aiQ'),send=$('aiSend'),pwRow=$('aiPwRow'),pw=$('aiPw');
-  var chats={},busy=false,manual=false,lastAuto='',open=false;
+  var pwNeeded=false,chats={},busy=false,manual=false,lastAuto='',open=false;
   function lsGet(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
   function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
   function curKey(){var v=document.querySelector('.v.on');return v?v.id.slice(2):'r'}
@@ -643,7 +644,7 @@ const SRC={"g": "<!DOCTYPE html><html lang=\"ru\"><head><meta charset=\"utf-8\">
   }
   function setOpen(v){
     open=v;panel.classList.toggle('open',v);fab.classList.toggle('hide',v);panel.setAttribute('aria-hidden',v?'false':'true');
-    if(v){pwRow.hidden=!!lsGet('ai_pw');renderChat();syncDates(true);if(!lsGet('ai_pw'))pw.focus()}
+    if(v){pwRow.hidden=!pwNeeded;renderChat();syncDates(true)}
   }
   fab.onclick=function(){setOpen(true)};
   $('aiClose').onclick=function(){setOpen(false)};
@@ -672,7 +673,7 @@ const SRC={"g": "<!DOCTYPE html><html lang=\"ru\"><head><meta charset=\"utf-8\">
     if(busy)return;
     var text=q.value.trim();if(!text)return;
     var pass=lsGet('ai_pw')||pw.value.trim();
-    if(!pass){pwRow.hidden=false;pw.focus();return}
+    if(pwNeeded&&!pass){pwRow.hidden=false;pw.focus();return}
     if(!from.value||!to.value){hint.textContent='Укажите обе даты периода';return}
     var t=curTab(),c=chatOf(t),f=from.value,tt=to.value;
     if(f>tt){var x=f;f=tt;tt=x}
@@ -684,8 +685,8 @@ const SRC={"g": "<!DOCTYPE html><html lang=\"ru\"><head><meta charset=\"utf-8\">
     fetch(window.SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
       .then(function(r){return r.json()})
       .then(function(j){
-        if(j.error){if(/пароль/i.test(j.error)){try{localStorage.removeItem('ai_pw')}catch(e){}pwRow.hidden=false}throw new Error(j.error.replace(/^Error:\s*/,''))}
-        lsSet('ai_pw',pass);pwRow.hidden=true;
+        if(j.error){if(/пароль/i.test(j.error)){try{localStorage.removeItem('ai_pw')}catch(e){}pwNeeded=true;pwRow.hidden=false}throw new Error(j.error.replace(/^Error:\s*/,''))}
+        if(pass)lsSet('ai_pw',pass);pwRow.hidden=true;
         w.className='ai-m a';w.textContent=j.answer||'';
         var tb=(j.tables||[]).filter(function(x){return x&&x.columns&&x.rows});
         if(tb.length){
