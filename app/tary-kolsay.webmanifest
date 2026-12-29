@@ -1,0 +1,29 @@
+{
+ "id": "../?app=tary-kolsay",
+ "name": "Тары Кольсай",
+ "short_name": "Тары Кольсай",
+ "start_url": "../?loc=tary-kolsay",
+ "scope": "../",
+ "display": "standalone",
+ "lang": "ru",
+ "background_color": "#7a1226",
+ "theme_color": "#7a1226",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
